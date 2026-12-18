@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111820">
+<title>电路工作台</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0c1117;
+  --panel:#151d26;
+  --panel2:#1b2530;
+  --panel3:#222e3a;
+  --line:#2c3946;
+  --text:#eaf0f5;
+  --muted:#91a1b0;
+  --cyan:#43d3dd;
+  --gold:#f1c75c;
+  --green:#5fe09a;
+  --red:#ff8585;
+}
+* { box-sizing:border-box }
+html,body {
+  width:100%;height:100%;margin:0;overflow:hidden;
+  background:var(--bg);color:var(--text);
+  font:14px system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+}
+button,input { font:inherit;color:inherit }
+button { -webkit-tap-highlight-color:transparent;cursor:pointer }
+.app {
+  width:100%;max-width:800px;height:100vh;height:100dvh;margin:auto;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,#121922 0%,#0e141b 100%);
+}
+header {
+  flex:0 0 50px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;background:rgba(21,29,38,.96);
+  border-bottom:1px solid var(--line);
+}
+.brand {display:flex;align-items:center;gap:9px;font-weight:750;letter-spacing:.2px}
+.brand-mark {
+  width:27px;height:27px;border-radius:8px;display:grid;place-items:center;
+  color:#0b171a;background:linear-gradient(135deg,#5ce0df,#58b7d0);
+  box-shadow:0 0 16px #43d3dd30;font-size:16px;
+}
+.brand small {display:block;color:var(--muted);font-size:9px;font-weight:500;letter-spacing:1px}
+.header-badge {
+  padding:5px 8px;border:1px solid #33434f;border-radius:20px;
+  color:#aebdca;background:#19232c;font-size:10px;white-space:nowrap;
+}
+.toolbar {
+  flex:0 0 46px;display:flex;align-items:center;gap:6px;padding:6px 9px;
+  overflow-x:auto;background:#131a22;border-bottom:1px solid var(--line);
+  scrollbar-width:none;
+}
+.toolbar::-webkit-scrollbar,.filters::-webkit-scrollbar {display:none}
+.tool {
+  flex:0 0 auto;min-height:32px;padding:6px 10px;border-radius:8px;
+  border:1px solid #354451;background:linear-gradient(180deg,#273440,#202b35);
+  color:#d8e2e9;font-size:11px;white-space:nowrap;
+}
+.tool:active,.filter:active,.item:active {filter:brightness(1.2)}
+.tool.primary {
+  border-color:#258494;background:linear-gradient(180deg,#176879,#14505e);
+  color:#eaffff;
+}
+.tool.on {border-color:#247e86;color:#7be6df}
+.tool.danger {color:#ffaaaa}
+.status {
+  flex:0 0 34px;display:flex;align-items:center;gap:7px;padding:0 12px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  border-bottom:1px solid #25313c;background:#111820;color:#aebbc7;font-size:11px;
+}
+.status::before {
+  content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#70808c;
+}
+.status.ok {color:#8ae6ae}.status.ok::before {background:var(--green);box-shadow:0 0 8px #5fe09a66}
+.status.warn {color:#f0ce7d}.status.warn::before {background:var(--gold)}
+.status.bad {color:#ffaaaa}.status.bad::before {background:var(--red)}
+.canvas-wrap {
+  position:relative;flex:1;min-height:80px;overflow:auto;padding:8px;
+  background-color:#10161d;
+  background-image:radial-gradient(#263440 1px,transparent 1px);
+  background-size:18px 18px;
+  overscroll-behavior:contain;
+}
+.canvas-frame {
+  min-height:100%;width:100%;padding:1px;border:1px solid #34424e;
+  border-radius:12px;overflow:hidden;background:#131a21;
+  box-shadow:0 10px 32px #0004;
+}
+svg {
+  display:block;width:100%;height:auto;min-height:100%;
+  background-color:#141c24;
+  touch-action:pan-y;
+}
+.part {cursor:grab;touch-action:none}
+.part:active {cursor:grabbing}
+.wire-visible {
+  fill:none;stroke:#e5bb52;stroke-width:3.4;stroke-linecap:round;
+  stroke-linejoin:round;pointer-events:none;
+  filter:drop-shadow(0 0 2px #e5bb5240);
+}
+.wire-visible.selected {stroke:#fff0a5;stroke-width:5}
+.wire-hit {
+  fill:none;stroke:transparent;stroke-width:22;stroke-linecap:round;
+  stroke-linejoin:round;cursor:pointer;pointer-events:stroke;
+}
+.terminal-hit {fill:transparent;cursor:crosshair;pointer-events:all;touch-action:none}
+.terminal-dot {stroke:#121820;stroke-width:2;pointer-events:none}
+.part-label {fill:#e0e8ee;font-size:10px;font-weight:600;pointer-events:none}
+.part-icon {fill:#72d6dc;font-size:23px;font-weight:650;pointer-events:none}
+.sub-label {fill:#9eafbd;font-size:8px;pointer-events:none}
+.grid-line {stroke:#25313b;stroke-width:1}
+.catalog {
+  flex:0 0 auto;max-height:39vh;max-height:39dvh;
+  display:flex;flex-direction:column;padding:7px 9px max(8px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#19222b,#151d26);
+  border-top:1px solid #35424e;box-shadow:0 -8px 25px #0003;
+}
+.catalog-head {display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.catalog-title {min-width:82px;font-size:11px;font-weight:700;color:#c4d0d9}
+.catalog-title span {display:block;margin-top:1px;font-size:9px;font-weight:400;color:#8293a1}
+.search {
+  flex:1;min-width:0;height:31px;padding:5px 10px;border-radius:8px;
+  outline:none;border:1px solid #34424e;background:#111820;color:var(--text);font-size:11px;
+}
+.search:focus {border-color:#3caeb5;box-shadow:0 0 0 2px #43d3dd18}
+.filters {display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.filter {
+  flex:0 0 auto;padding:5px 10px;border:1px solid #34414c;border-radius:16px;
+  background:#202a34;color:#abb9c4;font-size:10px;white-space:nowrap;
+}
+.filter.active {border-color:#287f88;background:#16434c;color:#a6f4ef}
+.items {
+  overflow:auto;min-height:44px;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;scrollbar-width:thin;
+}
+.item {
+  min-width:0;min-height:38px;display:flex;align-items:center;gap:6px;
+  padding:5px 6px;border:1px solid #34424e;border-radius:8px;
+  background:linear-gradient(180deg,#27333e,#202a34);text-align:left;
+}
+.item-icon {
+  flex:0 0 21px;width:21px;height:21px;display:grid;place-items:center;
+  border-radius:6px;background:#143740;color:#74e2df;font-size:14px;
+}
+.item-name {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.empty {grid-column:1/-1;padding:12px;text-align:center;color:#93a3af;font-size:12px}
+/* 参数弹窗 */
+.modal{position:fixed;inset:0;background:#00000088;display:flex;align-items:center;justify-content:center;padding:10px;z-index:999}
+.modal-box{background:#1b2530;border:1px solid #354451;border-radius:12px;padding:14px;max-width:340px;width:100%}
+.modal h4{margin:0 0 10px 0}
+.modal-row{margin:6px 0;display:flex;gap:8px;align-items:center}
+.modal-row label{width:90px;font-size:12px;color:#c4d0d9}
+.modal-row input{flex:1;padding:4px 6px;background:#111820;border:1px solid #34424e;border-radius:6px}
+.modal-buttons{margin-top:12px;display:flex;gap:8px;justify-content:flex-end}
+.modal button{padding:5px 10px;border-radius:6px;border:1px solid #34424e;background:#202a34}
+.modal button.primary{border-color:#258494;background:#176879}
+@media (min-width:540px) {.items {grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">ϟ</div>
+      <div>电路工作台<small>CIRCUIT LAB · MOBILE</small></div>
+    </div>
+    <div class="header-badge">教学简化仿真</div>
+  </header>
+  <div class="toolbar">
+    <button class="tool on" id="wireMode">⌁ 接线模式</button>
+    <button class="tool primary" id="runBtn">▶ 运行检查</button>
+    <button class="tool" id="undoBtn">↶ 撤销</button>
+    <button class="tool" id="deleteBtn">删除选中</button>
+    <button class="tool" id="saveBtn">保存</button>
+    <button class="tool" id="loadBtn">载入</button>
+    <button class="tool danger" id="clearBtn">清空画布</button>
+  </div>
+  <div class="status" id="status">从元件库添加元件；接线时依次点击两个端子。</div>
+  <div class="canvas-wrap" id="canvasWrap">
+    <div class="canvas-frame">
+      <svg id="canvas" viewBox="0 0 400 600" preserveAspectRatio="xMinYMin meet"
+           aria-label="电路接线画布">
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0H0V20" fill="none" class="grid-line" />
+          </pattern>
+        </defs>
+        <rect id="gridRect" width="400" height="600" fill="url(#grid)" />
+        <g id="wireLayer"></g>
+        <g id="partLayer"></g>
+      </svg>
+    </div>
+  </div>
+  <section class="catalog">
+    <div class="catalog-head">
+      <div class="catalog-title">元件库<span>共 68 种元件</span></div>
+      <input class="search" id="search" placeholder="⌕  搜索元件" autocomplete="off">
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="items" id="items"></div>
+  </section>
+</div>
+
+<script>
+(()=>{
+const catalog = [
+  {type:'dc',name:'直流电源',icon:'⊕',cat:'电源',kind:'source'},
+  {type:'battery',name:'电池组',icon:'▤',cat:'电源',kind:'source'},
+  {type:'ac',name:'交流电源',icon:'∿',cat:'电源',kind:'source'},
+  {type:'solar',name:'太阳能板',icon:'☼',cat:'电源',kind:'source'},
+  {type:'generator',name:'发电机',icon:'⚙',cat:'电源',kind:'source'},
+  {type:'usb',name:'USB电源',icon:'▣',cat:'电源',kind:'source'},
+
+  {type:'switch',name:'拨动开关',icon:'⏻',cat:'控制',kind:'switch'},
+  {type:'push',name:'按钮开关',icon:'●',cat:'控制',kind:'switch'},
+  {type:'fuse',name:'保险丝',icon:'━',cat:'控制',kind:'protection'},
+  {type:'breaker',name:'断路器',icon:'▰',cat:'控制',kind:'protection'},
+  {type:'relay',name:'继电器',icon:'⌁',cat:'控制',kind:'coilSwitch'},
+  {type:'thermostat',name:'温控开关',icon:'♨',cat:'控制',kind:'switch'},
+  {type:'selector',name:'选择开关',icon:'◈',cat:'控制',kind:'switch'},
+  {type:'emergency',name:'急停开关',icon:'■',cat:'控制',kind:'switch'},
+  {type:'limit',name:'行程开关',icon:'↘',cat:'控制',kind:'switch'},
+  {type:'contactor',name:'接触器',icon:'▤',cat:'控制',kind:'coilSwitch'},
+  {type:'timerRelay',name:'时间继电器',icon:'⏱',cat:'控制',kind:'timerCoil'},
+  {type:'thermalRelay',name:'热继电器',icon:'🔥',cat:'控制',kind:'protection'},
+
+  {type:'pot',name:'电位器',icon:'↗',cat:'控制',kind:'load'},
+  {type:'resistor',name:'电阻',icon:'▱',cat:'无源元件',kind:'load'},
+  {type:'varres',name:'可调电阻',icon:'↗',cat:'无源元件',kind:'load'},
+  {type:'capacitor',name:'电容',icon:'Ⅱ',cat:'无源
