@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111820">
+<title>电工仿真工作台 · 68元件增强版</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1117;--panel:#151d26;--line:#2c3946;--text:#eaf0f5;--muted:#91a1b0;--cyan:#43d3dd;--gold:#f1c75c;--green:#5fe09a;--red:#ff8585;--blue:#7db7ff}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:14px system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent;cursor:pointer}
+.app{position:relative;width:100%;max-width:840px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#121922,#0e141b)}
+header{flex:0 0 50px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(21,29,38,.97);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:750}.brand-mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#0b171a;background:linear-gradient(135deg,#5ce0df,#58b7d0);box-shadow:0 0 16px #43d3dd30;font-size:17px}
+.brand small{display:block;color:var(--muted);font-size:9px;font-weight:500;letter-spacing:1px}
+.header-badge{padding:5px 8px;border:1px solid #33434f;border-radius:20px;color:#aebdca;background:#19232c;font-size:10px;white-space:nowrap}
+.toolbar{flex:0 0 46px;display:flex;align-items:center;gap:6px;padding:6px 9px;overflow-x:auto;background:#131a22;border-bottom:1px solid var(--line);scrollbar-width:none}
+.toolbar::-webkit-scrollbar,.filters::-webkit-scrollbar,.items::-webkit-scrollbar{display:none}
+.tool{flex:0 0 auto;min-height:32px;padding:6px 10px;border-radius:8px;border:1px solid #354451;background:linear-gradient(180deg,#273440,#202b35);color:#d8e2e9;font-size:11px;white-space:nowrap}
+.tool.primary{border-color:#258494;background:linear-gradient(180deg,#176879,#14505e);color:#eaffff}.tool.on{border-color:#247e86;color:#7be6df;background:#143941}.tool.danger{color:#ffaaaa}
+.status{flex:0 0 38px;display:flex;align-items:center;gap:7px;padding:0 12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-bottom:1px solid #25313c;background:#111820;color:#aebbc7;font-size:11px}
+.status::before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#70808c}.status.ok{color:#8ae6ae}.status.ok::before{background:var(--green);box-shadow:0 0 8px #5fe09a66}.status.warn{color:#f0ce7d}.status.warn::before{background:var(--gold)}.status.bad{color:#ffaaaa}.status.bad::before{background:var(--red)}
+.canvas-wrap{position:relative;flex:1;min-height:70px;overflow:auto;padding:8px;background-color:#10161d;background-image:radial-gradient(#263440 1px,transparent 1px);background-size:18px 18px;overscroll-behavior:contain}
+.canvas-frame{min-height:100%;width:100%;padding:1px;border:1px solid #34424e;border-radius:12px;overflow:hidden;background:#131a21;box-shadow:0 10px 32px #0004}
+svg{display:block;width:100%;height:auto;min-height:100%;background:#141c24;touch-action:pan-y}
+.part{cursor:grab;touch-action:none}.part:active{cursor:grabbing}
+.part-body{fill:url(#partGrad);stroke:#40515f;stroke-width:1.4}.part.selected .part-body{stroke:#fff0a5;stroke-width:2.4;filter:drop-shadow(0 0 7px #f1c75c55)}
+.part-icon{fill:#72d6dc;font-size:19px;font-weight:700;pointer-events:none}.part-name{fill:#e0e8ee;font-size:10px;font-weight:650;pointer-events:none}.part-value{fill:#9eafbd;font-size:8px;pointer-events:none}.terminal-label{fill:#d7e2ea;font-size:8px;font-weight:800;pointer-events:none}
+.wire-visible{fill:none;stroke:#e5bb52;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 0 2px #e5bb5240)}.wire-visible.selected{stroke:#fff0a5;stroke-width:5}.wire-hit{fill:none;stroke:transparent;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;pointer-events:stroke}
+.terminal-hit{fill:transparent;cursor:crosshair;pointer-events:all}.terminal-dot{stroke:#121820;stroke-width:2;pointer-events:none}.flow{stroke-dasharray:7 8;animation:flow .8s linear infinite;opacity:.78}@keyframes flow{to{stroke-dashoffset:-15}}
+.catalog{flex:0 0 auto;max-height:35vh;max-height:35dvh;display:flex;flex-direction:column;padding:7px 9px max(8px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#19222b,#151d26);border-top:1px solid #35424e}
+.catalog-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}.catalog-title{min-width:88px;font-size:11px;font-weight:700;color:#c4d0d9}.catalog-title span{display:block;margin-top:1px;font-size:9px;font-weight:400;color:#8293a1}
+.search{flex:1;min-width:0;height:31px;padding:5px 10px;border-radius:8px;outline:none;border:1px solid #34424e;background:#111820;font-size:11px}.search:focus{border-color:#3caeb5}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.filter{flex:0 0 auto;padding:5px 10px;border:1px solid #34414c;border-radius:16px;background:#202a34;color:#abb9c4;font-size:10px;white-space:nowrap}.filter.active{border-color:#287f88;background:#16434c;color:#a6f4ef}
+.items{overflow:auto;min-height:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.item{min-width:0;min-height:40px;display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid #34424e;border-radius:8px;background:linear-gradient(180deg,#27333e,#202a34);text-align:left}.item-icon{flex:0 0 21px;width:21px;height:21px;display:grid;place-items:center;border-radius:6px;background:#143740;color:#74e2df;font-size:14px}.item-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}.empty{grid-column:1/-1;padding:12px;text-align:center;color:#93a3af;font-size:12px}
+.inspector{position:relative;z-index:30;flex:0 1 auto;max-height:45vh;overflow:auto;padding:12px;border-top:1px solid #3d505e;background:rgba(18,27,36,.99);box-shadow:0 -10px 28px #0005}.inspector.hidden{display:none}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}.sheet-title{font-size:14px;font-weight:800}.sheet-sub{margin-top:2px;color:var(--muted);font-size:10px;line-height:1.45}.close-x{width:30px;height:30px;border:1px solid #354451;border-radius:9px;background:#202b35;color:#cdd8e1;font-size:18px;line-height:1}
+.desc{margin:7px 0;padding:8px 9px;border-left:3px solid #526b78;border-radius:8px;background:#111b24;color:#9fb2c0;font-size:10px;line-height:1.55}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field.full{grid-column:1/-1}.field label{color:#93a7b6;font-size:10px}.field input,.field select{width:100%;min-width:0;height:32px;padding:5px 8px;border:1px solid #34424e;border-radius:8px;background:#101820;outline:none;font-size:12px}.field input:focus,.field select:focus{border-color:#3caeb5}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}.metric{min-width:0;padding:8px;border:1px solid #2c3c48;border-radius:10px;background:#111b24}.metric span{display:block;color:#8396a5;font-size:9px;margin-bottom:4px}.metric strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eef7fb;font-size:12px;font-weight:800}.metric.good strong{color:var(--green)}.metric.gold strong{color:var(--gold)}.metric.red strong{color:var(--red)}.metric.blue strong{color:var(--blue)}
+.formula{margin:8px 0;padding:9px;border-left:3px solid #43d3dd;border-radius:8px;background:#10232b;color:#b9e7ea;font-size:11px;line-height:1.65}.warnbox{margin:8px 0;padding:9px;border:1px solid #6b5525;border-radius:9px;background:#2a2110;color:#f3d27a;font-size:11px;line-height:1.55}.warnbox.bad{border-color:#713434;background:#2b1414;color:#ffaaaa}
+.sheet-actions{display:flex;gap:8px;margin-top:10px}.sheet-actions .tool{flex:1;min-height:36px;font-size:12px}
+.switch-state{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #34424e;border-radius:10px;background:#111b24}.switch-state b{font-size:12px}.switch-state small{display:block;margin-top:2px;color:var(--muted);font-size:10px}.toggle{flex:0 0 auto;border:1px solid #287f88;border-radius:18px;background:#16434c;color:#a6f4ef;padding:7px 13px;font-size:11px;font-weight:700}.toggle.off{border-color:#53616d;background:#252f38;color:#aeb9c4}.toggle.danger{border-color:#8a4b4b;background:#402020;color:#ffb0b0}
+.hint-float{position:absolute;z-index:5;left:14px;right:14px;bottom:12px;padding:8px 10px;border:1px solid #34424e;border-radius:10px;background:#111820e8;color:#aebbc7;font-size:10px;line-height:1.5;pointer-events:none}
+@media(min-width:560px){.items{grid-template-columns:repeat(6,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand"><div class="brand-mark">ϟ</div><div>电路工作台<small>CIRCUIT LAB · 68 COMPONENTS</small></div></div><div class="header-badge">直流/RMS简化仿真</div></header>
+  <div class="toolbar">
+    <button class="tool" id="wireMode">⌁ 接线模式</button>
+    <button class="tool primary" id="runBtn">↻ 重新计算</button>
+    <button class="tool" id="undoBtn">↶ 撤销</button>
+    <button class="tool" id="deleteBtn">删除选中</button>
+    <button class="tool" id="saveBtn">保存</button>
+    <button class="tool" id="loadBtn">载入</button>
+    <button class="tool danger" id="clearBtn">清空</button>
+  </div>
+  <div class="status ok" id="status">正在初始化…</div>
+  <div class="canvas-wrap" id="canvasWrap">
+    <div class="canvas-frame"><svg id="canvas" viewBox="0 0 400 600" preserveAspectRatio="xMinYMin meet">
+      <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#25313b" stroke-width="1"/></pattern>
+      <linearGradient id="partGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#273440"/><stop offset="1" stop-color="#1d2731"/></linearGradient></defs>
+      <rect width="400" height="600" fill="url(#grid)"/><g id="wireLayer"></g><g id="partLayer"></g>
+    </svg></div>
+    <div class="hint-float">点两个端子接线；拖动元件移位；点元件/导线查看 U、I、P、额定值和保护状态。</div>
+  </div>
+  <aside class="inspector hidden" id="inspector"></aside>
+  <section class="catalog">
+    <div class="catalog-head"><div class="catalog-title">元件库<span id="catalogCount">常用电气元件</span></div><input class="search" id="search" placeholder="搜索：断路器、接触器、继电器…" autocomplete="off"></div>
+    <div class="filters" id="filters"></div><div class="items" id="items"></div>
+  </section>
+</div>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id), SVG_NS='http://www.w3.org/2000/svg';
+const STORAGE_KEY='circuit-lab-68-v1', WIRE_R=.002, OPEN_R=1e9, SHUNT_G=1e-8;
+const WIRE_AMP={'0.5':3,'0.75':6,'1.0':10,'1.5':15,'2.5':25,'4':32,'6':40};
+const N=(key,label,value,unit,min,max,step=1)=>({key,label,type:'number',value,unit,min,max,step});
+const S=(key,label,value,options)=>({key,label,type:'select',value,options});
+const groupField=()=>S('group','联动组','1',[1,2,3,4].map(x=>({v:String(x),t:`${x}组`})));
+const contactTypeField=()=>S('contactNC','触点类型','no',[{v:'no',t:'常开 NO'},{v:'nc',t:'常闭 NC'}]);
+
+const DEFS={
+// 电源 8
+dc:{name:'直流电源',icon:'⊕',cat:'电源',model:'source',desc:'理想电压源串联小内阻，可模拟直流稳压电源。',fields:[N('voltage','电压',12,'V',0,1000,.5),N('rM','内阻',50,'mΩ',1,10000,1),N('ratedA','额定电流',5,'A',.1,1000,.1)]},
+battery:{name:'电池组',icon:'▤',cat:'电源',model:'battery',desc:'支持串联升压、并联增容、容量、内阻和短路电流估算。',fields:[S('mode','组合方式','series',[{v:'series',t:'串联升压'},{v:'parallel',t:'并联增容'}]),N('count','节数',4,'节',1,12,1),N('cellV','单节电压',1.5,'V',.1,100,.1),N('cap','容量',2000,'mAh',1,1000000,100),N('rM','单体内阻',80,'mΩ',1,10000,1)]},
+ac:{name:'交流电源',icon:'∿',cat:'电源',model:'source',desc:'按 RMS 有效值进行阻性简化计算，不模拟频率、相位和无功。',fields:[N('voltage','RMS电压',220,'V',0,1000,.5),N('rM','内阻',100,'mΩ',1,10000,1),N('ratedA','额定电流',10,'A',.1,1000,.1)]},
+solar:{name:'太阳能板',icon:'☼',cat:'电源',model:'source',desc:'用固定输出电压和内阻做教学等效，不模拟光照 IV 曲线。',fields:[N('voltage','输出电压',18,'V',0,1000,.5),N('rM','内阻',300,'mΩ',1,10000,1),N('ratedA','短路电流',5,'A',.1,100,.1)]},
+generator:{name:'发电机',icon:'⚙',cat:'电源',model:'source',desc:'发电机稳态 RMS 等效模型，不模拟转速和励磁调节。',fields:[N('voltage','输出电压',220,'V',0,1000,.5),N('rM','内阻',200,'mΩ',1,10000,1),N('ratedA','额定电流',8,'A',.1,1000,.1)]},
+usb:{name:'USB电源',icon:'▣',cat:'电源',model:'source',desc:'5V 电源及限流内阻简化模型。',fields:[N('voltage','电压',5,'V',0,20,.1),N('rM','内阻',80,'mΩ',1,10000,1),N('ratedA','限流',2,'A',.1,20,.1)]},
+smps:{name:'开关电源',icon:'▦',cat:'电源',model:'source',desc:'开关电源直流输出等效模型，不模拟纹波和动态环路。',fields:[N('voltage','输出电压',24,'V',0,1000,.1),N('rM','内阻',30,'mΩ',1,10000,1),N('ratedA','额定电流',10,'A',.1,1000,.1)]},
+inverter:{name:'逆变器',icon:'ϟ',cat:'电源',model:'source',desc:'直流转交流后的 RMS 等效输出，忽略转换效率和波形。',fields:[N('voltage','输出电压',220,'V',0,1000,.5),N('rM','内阻',150,'mΩ',1,10000,1),N('ratedA','额定电流',3,'A',.1,1000,.1)]},
+// 开关与控制 17
+switch:{name:'拨动开关',icon:'⏻',cat:'控制',model:'switch',control:'manual',desc:'手动自锁开关，闭合后近似小电阻。',fields:[N('ratedV','额定电压',250,'V',1,1000,1),N('ratedA','额定电流',10,'A',.1,100,.1)]},
+push:{name:'常开按钮',icon:'●',cat:'控制',model:'switch',control:'manual',desc:'常开按钮；面板中的“导通/断开”用于模拟按下和松开。',fields:[N('ratedA','额定电流',5,'A',.1,100,.1)]},
+pushnc:{name:'常闭按钮',icon:'○',cat:'控制',model:'switch',control:'manual',desc:'常闭按钮，未按下时导通，按下后断开。',fields:[N('ratedA','额定电流',5,'A',.1,100,.1)]},
+emergency:{name:'急停按钮',icon:'■',cat:'控制',model:'switch',control:'manual',desc:'常闭自锁急停，拍下后断开，需手动复位。',fields:[N('ratedA','额定电流',10,'A',.1,100,.1)]},
+limit:{name:'行程开关',icon:'↘',cat:'控制',model:'switch',control:'manual',desc:'机械到位触发的位置开关。',fields:[N('ratedA','额定电流',5,'A',.1,100,.1)]},
+selector:{name:'选择开关',icon:'◈',cat:'控制',model:'switch',control:'manual',desc:'两档选择开关的单极简化模型。',fields:[N('ratedA','额定电流',10,'A',.1,100,.1)]},
+thermostat:{name:'温控开关',icon:'♨',cat:'控制',model:'switch',control:'manual',desc:'温度到达设定值后动作；这里用手动状态模拟温控触点。',fields:[N('setTemp','动作温度',65,'℃',-40,300,1),N('ratedA','额定电流',10,'A',.1,100,.1)]},
+pressure:{name:'压力开关',icon:'◉',cat:'控制',model:'switch',control:'manual',desc:'压力阈值触发开关，手动模拟压力到达后的触点状态。',fields:[N('setPressure','动作压力',.6,'MPa',0,10,.05),N('ratedA','额定电流',10,'A',.1,100,.1)]},
+float:{name:'浮球开关',icon:'≈',cat:'控制',model:'switch',control:'manual',desc:'液位联动开关，用于水泵高低液位控制练习。',fields:[N('ratedA','额定电流',8,'A',.1,100,.1)]},
+foot:{name:'脚踏开关',icon:'↧',cat:'控制',model:'switch',control:'manual',desc:'脚踏式手动开关。',fields:[N('ratedA','额定电流',10,'A',.1,100,.1)]},
+rotary:{name:'旋钮开关',icon:'◎',cat:'控制',model:'switch',control:'manual',desc:'旋转档位开关的单极模型。',fields:[N('ratedA','额定电流',10,'A',.1,100,.1)]},
+proximity:{name:'接近开关',icon:'⌁',cat:'控制',model:'switch',control:'manual',desc:'金属接近传感器输出等效触点；未模拟三线 NPN/PNP 接线。',fields:[N('ratedV','供电电压',24,'V',1,400,1),N('ratedA','输出电流',.2,'A',.01,10,.01)]},
+photoelectric:{name:'光电开关',icon:'☼',cat:'控制',model:'switch',control:'manual',desc:'光电传感器输出等效触点；未模拟发射器/接收器电源脚。',fields:[N('ratedV','供电电压',24,'V',1,400,1),N('ratedA','输出电流',.2,'A',.01,10,.01)]},
+relay:{name:'继电器',icon:'⌁',cat:'控制',model:'relay',control:'coil-contact',terminals:[{x:-34,y:-14,label:'A1'},{x:34,y:-14,label:'A2'},{x:-34,y:14,label:'1'},{x:34,y:14,label:'2'}],h:58,desc:'A1/A2 为线圈，1/2 为触点；线圈电压达到约65%额定值时触点动作。',fields:[N('coilV','线圈电压',12,'V',1,400,.5),N('coilR','线圈电阻',160,'Ω',1,100000,1),groupField(),contactTypeField()]},
+contactor:{name:'接触器',icon:'▤',cat:'控制',model:'relay',control:'coil-contact',terminals:[{x:-34,y:-14,label:'A1'},{x:34,y:-14,label:'A2'},{x:-34,y:14,label:'T1'},{x:34,y:14,label:'T2'}],h:58,desc:'接触器线圈与单极主触点简化模型；可用于点动、自锁控制练习。',fields:[N('coilV','线圈电压',220,'V',1,500,1),N('coilR','线圈电阻',800,'Ω',1,100000,1),groupField(),contactTypeField()]},
+auxcontact:{name:'辅助触点',icon:'⊢⊣',cat:'控制',model:'controlled-contact',control:'controlled',desc:'按联动组跟随继电器/接触器线圈动作，可选择常开或常闭。',fields:[groupField(),contactTypeField(),N('ratedA','额定电流',6,'A',.1,100,.1)]},
+timerrelay:{name:'时间继电器',icon:'◷',cat:'控制',model:'timer',control:'coil-contact',terminals:[{x:-34,y:-14,label:'A1'},{x:34,y:-14,label:'A2'},{x:-34,y:14,label:'1'},{x:34,y:14,label:'2'}],h:58,desc:'通电延时闭合/断开模型；线圈持续通电达到设定时间后触点动作。',fields:[N('coilV','线圈电压',24,'V',1,400,.5),N('coilR','线圈电阻',400,'Ω',1,100000,1),N('delay','延时',2,'s',.1,60,.1),groupField(),contactTypeField()]},
+// 保护 7
+fuse:{name:'熔断器',icon:'━',cat:'保护',model:'protection',protection:'fuse',desc:'过流后按反时限积累热量并熔断；熔断后需更换。',fields:[N('ratedA','额定电流',2,'A',.05,100,.1)]},
+breaker:{name:'断路器',icon:'▰',cat:'保护',model:'protection',protection:'breaker',desc:'热积累过载延时跳闸，大电流近似瞬时磁脱扣；可复位。',fields:[N('ratedA','额定电流',10,'A',.1,200,.1)]},
+rcd:{name:'漏电保护器',icon:'◫',cat:'保护',model:'protection',protection:'breaker',desc:'仅模拟过流/短路跳闸；漏电零序检测需额外互感器模型。',fields:[N('ratedA','额定电流',16,'A',.1,200,.1),N('leakMA','漏电动作',30,'mA',5,500,1)]},
+thermal:{name:'热继电器',icon:'♨',cat:'保护',model:'protection',protection:'thermal',desc:'电机过载反时限热保护，动作后需复位。',fields:[N('ratedA','整定电流',5,'A',.1,200,.1)]},
+overcurrent:{name:'过流继电器',icon:'⊗',cat:'保护',model:'protection',protection:'breaker',desc:'电流超过整定值时触发触点/脱扣的简化模型。',fields:[N('ratedA','整定电流',8,'A',.1,200,.1)]},
+isolator:{name:'隔离开关',icon:'╱',cat:'控制',model:'switch',control:'manual',desc:'检修隔离用手动开关，不设计为带负荷频繁分断。',fields:[N('ratedA','额定电流',32,'A',.1,400,.1)]},
+spd:{name:'浪涌保护器',icon:'⚡',cat:'保护',model:'spd',desc:'正常时近似高阻；本版本不模拟雷击瞬态钳位，仅做过压提示。',fields:[N('voltage','持续电压',275,'V',1,1000,1),N('clampV','钳位电压',1500,'V',10,10000,10)]},
+// 无源 16
+resistor:{name:'电阻',icon:'▱',cat:'无源元件',model:'resistor',desc:'线性电阻，实时计算 U=IR、P=I²R。',fields:[N('ohm','电阻',100,'Ω',.1,1e9,1),N('power','额定功率',.25,'W',.01,1000,.05)]},
+varres:{name:'可调电阻',icon:'↗',cat:'无源元件',model:'resistor',desc:'可调电阻/变阻器，可直接修改当前阻值。',fields:[N('ohm','当前电阻',220,'Ω',.1,1e9,1),N('power','额定功率',.5,'W',.01,1000,.05)]},
+pot:{name:'电位器',icon:'↗',cat:'无源元件',model:'resistor',desc:'两端接入时的等效可变电阻；未模拟滑动端分压三端子。',fields:[N('ohm','当前电阻',1000,'Ω',.1,1e9,1),N('power','额定功率',.5,'W',.01,1000,.05)]},
+capacitor:{name:'电容',icon:'Ⅱ',cat:'无源元件',model:'capacitor',desc:'直流稳态按近似开路处理，仅显示漏电流；不模拟充放电曲线。',fields:[N('cap','容量',100,'μF',.001,1e7,1),N('voltage','耐压',25,'V',1,1000,1)]},
+electrolytic:{name:'电解电容',icon:'∥',cat:'无源元件',model:'capacitor',desc:'有极性电容的直流稳态模型；反接提示未做电化学失效仿真。',fields:[N('cap','容量',470,'μF',.1,1e7,1),N('voltage','耐压',35,'V',1,1000,1)]},
+varcap:{name:'可变电容',icon:'↗Ⅱ',cat:'无源元件',model:'capacitor',desc:'可变电容直流稳态近似开路。',fields:[N('cap','容量',60,'pF',.1,1e6,1),N('voltage','耐压',50,'V',1,1000,1)]},
+inductor:{name:'电感线圈',icon:'∿',cat:'无源元件',model:'inductor',desc:'直流稳态按绕组小电阻处理，不模拟感抗和暂态。',fields:[N('ohm','绕组电阻',2,'Ω',.01,1e6,.1),N('ind','电感量',10,'mH',.001,1e6,1)]},
+transformer:{name:'变压器',icon:'ϟ',cat:'无源元件',model:'inductor',desc:'两端模型按一个绕组直流电阻处理；交流变压和多绕组需后续多端子模型。',fields:[N('ohm','绕组电阻',5,'Ω',.01,1e6,.1),N('ratio','变比',10,':1',.1,1000,.1)]},
+crystal:{name:'晶振',icon:'◇',cat:'无源元件',model:'capacitor',desc:'直流稳态高阻展示模型，不模拟振荡频率。',fields:[N('freq','频率',8,'MHz',.001,1000,1)]},
+diode:{name:'二极管',icon:'▷',cat:'无源元件',model:'diode',desc:'正向导通压降+导通电阻模型，反偏近似截止。',fields:[N('vf','导通压降',.7,'V',.05,5,.05),N('r','导通电阻',.5,'Ω',.01,10000,.1)]},
+zener:{name:'稳压二极管',icon:'⊳',cat:'无源元件',model:'diode',desc:'正向特性模型；反向击穿稳压区暂未建模。',fields:[N('vf','正向压降',.7,'V',.05,5,.05),N('vz','稳压值',5.1,'V',1,100,.1)]},
+led:{name:'发光二极管',icon:'◉',cat:'无源元件',model:'led',desc:'LED 导通压降、限流电阻分段模型。',fields:[N('vf','导通压降',2.1,'V',.1,20,.1),N('r','限流电阻',22,'Ω',.5,100000,1),N('power','额定功率',.08,'W',.001,100,.01)]},
+photodiode:{name:'光电二极管',icon:'☼▷',cat:'无源元件',model:'diode',desc:'光电二极管等效二极管模型，不模拟光生电流。',fields:[N('vf','正向压降',.7,'V',.05,5,.05)]},
+ldr:{name:'光敏电阻',icon:'☼',cat:'无源元件',model:'resistor',desc:'光照变化通过修改阻值模拟。',fields:[N('ohm','当前电阻',1000,'Ω',.1,1e9,1),N('power','额定功率',.1,'W',.001,10,.01)]},
+ntc:{name:'热敏电阻NTC',icon:'♨',cat:'无源元件',model:'resistor',desc:'负温度系数电阻；温度变化用当前阻值表示。',fields:[N('ohm','当前电阻',100,'Ω',.1,1e9,1),N('power','额定功率',.2,'W',.001,100,.01)]},
+ptc:{name:'热敏电阻PTC',icon:'♨+',cat:'无源元件',model:'resistor',desc:'正温度系数电阻及自恢复过流保护简化模型。',fields:[N('ohm','冷态电阻',20,'Ω',.1,1e9,1),N('power','额定功率',.5,'W',.001,100,.01)]},
+// 负载 12
+lamp:{name:'灯泡',icon:'◉',cat:'负载',model:'rated-load',desc:'按额定电压/功率计算热态电阻，过载时给出警告。',fields:[N('ratedV','额定电压',6,'V',.1,1000,.5),N('power','额定功率',3,'W',.01,10000,.1)]},
+motor:{name:'直流电机',icon:'⚙',cat:'负载',model:'rated-load',desc:'稳态等效电阻模型，不模拟启动电流、反电动势和转速。',fields:[N('ratedV','额定电压',12,'V',.1,1000,.5),N('power','额定功率',20,'W',.01,100000,.1)]},
+gearmotor:{name:'减速电机',icon:'⚙↻',cat:'负载',model:'rated-load',desc:'带减速箱电机的稳态电气等效模型。',fields:[N('ratedV','额定电压',24,'V',.1,1000,.5),N('power','额定功率',60,'W',.01,100000,.1)]},
+fan:{name:'风扇',icon:'✺',cat:'负载',model:'rated-load',desc:'直流风扇稳态功率模型。',fields:[N('ratedV','额定电压',12,'V',.1,1000,.5),N('power','额定功率',6,'W',.01,100000,.1)]},
+pump:{name:'水泵',icon:'💧',cat:'负载',model:'rated-load',desc:'水泵电机稳态等效模型。',fields:[N('ratedV','额定电压',220,'V',.1,1000,.5),N('power','额定功率',370,'W',.01,100000,.1)]},
+heater:{name:'加热器',icon:'♨',cat:'负载',model:'rated-load',desc:'纯阻性加热负载，适合计算电流和功率。',fields:[N('ratedV','额定电压',220,'V',.1,1000,.5),N('power','额定功率',1000,'W',.01,100000,.1)]},
+buzzer:{name:'蜂鸣器',icon:'♫',cat:'负载',model:'resistor',desc:'有源/无源蜂鸣器的直流等效电阻模型。',fields:[N('ohm','等效电阻',32,'Ω',.1,1e6,1)]},
+speaker:{name:'扬声器',icon:'🔊',cat:'负载',model:'resistor',desc:'音频阻抗按标称电阻展示，不模拟交流频率响应。',fields:[N('ohm','阻抗',8,'Ω',.1,1e6,.1),N('power','额定功率',3,'W',.01,1000,.1)]},
+solenoid:{name:'电磁铁',icon:'⊤',cat:'负载',model:'coil',desc:'电磁阀/电磁铁线圈电阻模型。',fields:[N('ratedV','额定电压',24,'V',.1,1000,.5),N('coilR','线圈电阻',48,'Ω',.1,1e6,.1)]},
+electromagnet:{name:'吸盘电磁铁',icon:'🧲',cat:'负载',model:'coil',desc:'直流电磁铁线圈负载，可与继电器触点配合。',fields:[N('ratedV','额定电压',12,'V',.1,1000,.5),N('coilR','线圈电阻',24,'Ω',.1,1e6,.1)]},
+relaycoil:{name:'继电器线圈',icon:'⌁',cat:'负载',model:'coil',desc:'独立继电器线圈，可通过同名联动组驱动辅助触点。',fields:[N('ratedV','额定电压',12,'V',.1,1000,.5),N('coilR','线圈电阻',160,'Ω',.1,1e6,.1),groupField()]},
+contactorcoil:{name:'接触器线圈',icon:'▤',cat:'负载',model:'coil',desc:'独立接触器线圈，可通过同名联动组驱动辅助触点。',fields:[N('ratedV','额定电压',220,'V',.1,1000,1),N('coilR','线圈电阻',800,'Ω',.1,1e6,.1),groupField()]},
+// 仪表、连接 8
+ammeter:{name:'电流表',icon:'A',cat:'仪表连接',model:'ammeter',desc:'串联接入，近似短路，显示支路电流。',fields:[N('ratedA','量程',10,'A',.01,1000,.1)]},
+voltmeter:{name:'电压表',icon:'V',cat:'仪表连接',model:'voltmeter',desc:'并联接入，高内阻，显示两端电压。',fields:[N('ratedV','量程',600,'V',.1,10000,1)]},
+terminal:{name:'端子排',icon:'⊟',cat:'仪表连接',model:'connector',desc:'接线端子/端子排，近似零电阻连接。',fields:[N('ratedA','额定电流',20,'A',.1,500,.1)]},
+busbar:{name:'汇流排',icon:'▰',cat:'仪表连接',model:'connector',desc:'多端子汇流排的两极端子简化模型。',fields:[N('ratedA','额定电流',63,'A',.1,1000,.1)]},
+plug:{name:'插头',icon:'↱',cat:'仪表连接',model:'connector',desc:'电源插头连接点，近似导线。',fields:[N('ratedA','额定电流',10,'A',.1,100,.1)]},
+socket:{name:'插座',icon:'⏚',cat:'仪表连接',model:'connector',desc:'插座触点连接模型。',fields:[N('ratedA','额定电流',10,'A',.1,100,.1)]},
+connector:{name:'导线连接器',icon:'─●─',cat:'仪表连接',model:'connector',desc:'接线帽/对接端子，近似零电阻。',fields:[N('ratedA','额定电流',16,'A',.1,200,.1)]},
+ground:{name:'接地端子',icon:'⏚',cat:'仪表连接',model:'connector',desc:'等电位接地连接点；本软件不自动把它作为全局参考地。',fields:[N('ratedA','故障电流',100,'A',.1,10000,1)]}
+};
+const CATS=['全部','电源','控制','保护','无源元件','负载','仪表连接'];
+
+let state={parts:[],wires:[],seq:1}, selection=null, pendingTerminal=null, historyStack=[], activeCat='全部', searchText='';
+let results={nodeV:{},part:{},branch:{},wire:{},warnings:[],error:null}, controlGroups={};
+const runtime={};
+const $status=$('status'), inspector=$('inspector');
+
+function el(tag,attrs={},text){const n=document.createElementNS(SVG_NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;return n}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+function num(v,fb,min=-Infinity,max=Infinity){const n=Number(v);return Number.isFinite(n)?clamp(n,min,max):fb}
+function uid(p){return p+(state.seq++)}
+function getPart(id){return state.parts.find(p=>p.id===id)}
+function termKey(id,i){return id+':'+i}
+function terminals(p){return DEFS[p.type]?.terminals || [{x:-34,y:0},{x:34,y:0}]}
+function terminalPos(p,i){const t=terminals(p)[i]||{x:0,y:0};return{x:p.x+t.x,y:p.y+t.y}}
+function terminalDir(i,t){return t.x<0?-1:1}
+function batteryModel(p){const d=p.props,n=clamp(Math.round(num(d.count,1,1,12)),1,12),v=Math.max(0,num(d.cellV,1.5,0,1000)),r=Math.max(.001,num(d.rM,80,.1,1e5)/1000),cap=Math.max(1,num(d.cap,2000,1,1e6));return d.mode==='parallel'?{mode:'parallel',n,emf:v,r:r/n,cap:cap*n}:{mode:'series',n,emf:v*n,r:r*n,cap}}
+function groupEnergized(p){const g=p.props.group||'1',cg=controlGroups[g];if(!cg)return false;return p.type==='timerrelay'?!!cg.done:!!cg.energized}
+function isClosed(p){
+  const rt=runtime[p.id]||{};
+  if(rt.tripped||rt.blown)return false;
+  const def=DEFS[p.type];
+  if(def?.control==='controlled'||def?.control==='coil-contact'){
+    const en=groupEnergized(p);
+    return p.props.contactNC==='nc'?!en:en;
+  }
+  return p.props.closed!==false;
+}
+function resistanceModel(p){
+  const d=p.props||{},t=p.type;
+  if(t==='battery'){const b=batteryModel(p);return{g:1/b.r,vs:b.emf,r:b.r,emf:b.emf,source:true}}
+  if(['dc','ac','solar','generator','usb','smps','inverter'].includes(t)){const emf=Math.max(0,num(d.voltage,6,0,1000)),r=Math.max(.001,num(d.rM,50,.1,1e5)/1000);return{g:1/r,vs:emf,r,emf,source:true}}
+  if(t==='fuse'||t==='breaker'||t==='rcd'||t==='thermal'||t==='overcurrent'){const closed=isClosed(p),r=closed?Math.max(.004,num(d.rM||20,20,1,1e5)/1000):OPEN_R;return{g:1/r,vs:0,r,closed}}
+  if(['switch','push','pushnc','emergency','limit','selector','thermostat','pressure','float','foot','rotary','proximity','photoelectric','isolator'].includes(t)){const closed=isClosed(p),r=closed?Math.max(.005,num(d.rM||20,20,1,1e5)/1000):OPEN_R;return{g:1/r,vs:0,r,closed}}
+  if(t==='resistor'||t==='varres'||t==='pot'||t==='ldr'||t==='ntc'||t==='ptc'){const r=Math.max(.1,num(d.ohm,100,.1,1e9));return{g:1/r,vs:0,r}}
+  if(t==='lamp'||t==='motor'||t==='gearmotor'||t==='fan'||t==='pump'||t==='heater'){const v=Math.max(.1,num(d.ratedV,12,.1,1000)),w=Math.max(.01,num(d.power,10,.01,1e6)),r=v*v/w;return{g:1/r,vs:0,r}}
+  if(t==='buzzer'||t==='speaker'){const r=Math.max(.1,num(d.ohm,32,.1,1e6));return{g:1/r,vs:0,r}}
+  if(t==='solenoid'||t==='electromagnet'||t==='relaycoil'||t==='contactorcoil'){const r=Math.max(.1,num(d.coilR,100,.1,1e6));return{g:1/r,vs:0,r,coil:true}}
+  if(t==='capacitor'||t==='electrolytic'||t==='varcap'||t==='crystal')return{g:1/1e8,vs:0,r:1e8}
+  if(t==='inductor'||t==='transformer'){const r=Math.max(.01,num(d.ohm,2,.01,1e6));return{g:1/r,vs:0,r}}
+  if(t==='diode'||t==='zener'||t==='photodiode')return{diode:true,vf:num(d.vf,.7,.05,5),r:.2}
+  if(t==='led')return{led:true,vf:num(d.vf,2.1,.1,20),r:Math.max(.5,num(d.r,22,.5,1e5))}
+  if(t==='ammeter')return{g:1/.01,vs:0,r:.01}
+  if(t==='voltmeter')return{g:1/1e7,vs:0,r:1e7}
+  if(t==='terminal'||t==='busbar'||t==='plug'||t==='socket'||t==='connector'||t==='ground')return{g:1/.004,vs:0,r:.004}
+  if(t==='spd')return{g:1/1e6,vs:0,r:1e6}
+  return{g:1/1000,vs:0,r:1000}
+}
+function branchesFor(p){
+  if(DEFS[p.type]?.model==='relay'||DEFS[p.type]?.model==='timer'){
+    const coilV=Math.max(.1,num(p.props.coilV,12,.1,500)),coilR=Math.max(.1,num(p.props.coilR,200,.1,1e6));
+    const closed=isClosed(p),cr=closed?.02:OPEN_R;
+    return [
+      {suffix:'coil',t0:0,t1:1,g:1/coilR,vs:0,r:coilR,coil:true,ratedV:coilV},
+      {suffix:'contact',t0:2,t1:3,g:1/cr,vs:0,r:cr,contact:true,closed}
+    ];
+  }
+  const m=resistanceModel(p);
+  return [{suffix:'main',t0:0,t1:1,...m}];
+}
+function wirePath(w){const a=getPart(w.a.p),b=getPart(w.b.p);if(!a||!b)return'';const p1=terminalPos(a,w.a.t),p2=terminalPos(b,w.b.t),d1=terminalDir(w.a.t,terminals(a)[w.a.t]),d2=terminalDir(w.b.t,terminals(b)[w.b.t]),c=36;return`M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${(p1.x+d1*c).toFixed(1)} ${p1.y.toFixed(1)}, ${(p2.x+d2*c).toFixed(1)} ${p2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`}
+function solveLinear(A,b){const n=b.length;for(let c=0;c<n;c++){let pv=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[pv][c]))pv=r;if(Math.abs(A[pv][c])<1e-11)throw new Error('存在未闭合回路、理想电源冲突或矩阵奇异');[A[c],A[pv]]=[A[pv],A[c]];[b[c],b[pv]]=[b[pv],b[c]];const q=A[c][c];for(let j=c;j<n;j++)A[c][j]/=q;b[c]/=q;for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c];if(Math.abs(f)<1e-14)continue;for(let j=c;j<n;j++)A[r][j]-=f*A[c][j];b[r]-=f*b[c]}}return b}
+function solveCircuit(){
+  const nodeIndex=new Map();state.parts.forEach(p=>terminals(p).forEach((_,i)=>nodeIndex.set(termKey(p.id,i),nodeIndex.size)));
+  const N=nodeIndex.size,out={nodeV:{},part:{},branch:{},wire:{},warnings:[],error:null};if(!N)return out;
+  let V=new Array(N).fill(0);const ledOn=new Map();
+  for(let iter=0;iter<20;iter++){
+    const branches=[];
+    state.wires.forEach(w=>{const a=nodeIndex.get(termKey(w.a.p,w.a.t)),b=nodeIndex.get(termKey(w.b.p,w.b.t));if(a===undefined||b===undefined)return;branches.push({partId:w.id,suffix:'wire',wire:true,n0:a,n1:b,g:1/WIRE_R,vs:0})});
+    state.parts.forEach(p=>branchesFor(p).forEach(br=>{const n0=nodeIndex.get(termKey(p.id,br.t0)),n1=nodeIndex.get(termKey(p.id,br.t1));let g=br.g,vs=br.vs||0;if(br.led){const on=!!ledOn.get(p.id);g=on?1/br.r:1/OPEN_R;vs=on?br.vf:0}if(br.diode){const on=!!ledOn.get(p.id);g=on?1/br.r:1/OPEN_R;vs=on?br.vf:0}branches.push({...br,n0,n1,g,vs})}));
+    const n=N-1,A=Array.from({length:n},()=>new Array(n).fill(0)),b=new Array(n).fill(0),ix=x=>x-1;
+    for(let i=1;i<N;i++)A[ix(i)][ix(i)]+=SHUNT_G;
+    branches.forEach(br=>{const{n0,a,n1,g,vs}=br;if(n0!==0){A[ix(n0)][ix(n0)]+=g;b[ix(n0)]+=g*vs}if(n1!==0){A[ix(n1)][ix(n1)]+=g;b[ix(n1)]-=g*vs}if(n0!==0&&n1!==0){A[ix(n0)][ix(n1)]-=g;A[ix(n1)][ix(n0)]-=g}});
+    try{V=[0,...(n?solveLinear(A,b):[])]}catch(e){out.error=e.message;return out}
+    let changed=false;
+    branches.filter(x=>x.led||x.diode).forEach(br=>{const u=V[br.n0]-V[br.n1],cur=br.g*(u-br.vs),was=!!ledOn.get(br.partId);let next=was;if(was&&cur< -1e-5)next=false;else if(!was&&u>br.vf+.08)next=true;if(next!==was){ledOn.set(br.partId,next);changed=true}});
+    if(!changed)break;
+  }
+  const calc=(br)=>{const u=V[br.n0]-V[br.n1];let i=br.g*(u-br.vs),p=u*i,extra={u,i,p,r:br.r,closed:br.closed};if(br.source){const iInside=i,iOut=-i,pOut=u*iOut,pInternal=iOut*iOut*br.r;extra={...extra,i:iOut,iOut,p:pOut,pAbs:p,pInternal,emf:br.emf};if(br.emf>0&&iOut>br.emf/br.r*.82)out.warnings.push({partId:br.partId,level:'bad',text:'电源接近短路或严重过载，线路和电源可能剧烈发热。'});if(iOut<-.05)out.warnings.push({partId:br.partId,level:'warn',text:'电流反向：可能正在充电，或多个电源/电池并联存在环流。'})}return extra};
+  state.parts.forEach(p=>{
+    const bs=branchesFor(p),results=[];
+    bs.forEach(br=>{const n0=nodeIndex.get(termKey(p.id,br.t0)),n1=nodeIndex.get(termKey(p.id,br.t1));const r=calc({...br,n0,n1});out.branch[`${p.id}:${br.suffix}`]=r;results.push(r)});
+    const main=results[0]||{};
+    if(bs.length>1){out.part[p.id]={...main,branches:results,contact:results[1],coil:results[0],closed:bs[1].closed};}
+    else out.part[p.id]=main;
+    const m=out.part[p.id],d=p.props;
+    if(['lamp','motor','gearmotor','fan','pump','heater'].includes(p.type)){
+      if(Math.abs(m.p)>num(d.power,10)*1.25)out.warnings.push({partId:p.id,level:'warn',text:'实际功率超过额定功率，存在过热或烧毁风险。'});
+      if(Math.abs(m.u)>num(d.ratedV,12)*1.18)out.warnings.push({partId:p.id,level:'warn',text:'端电压明显高于额定电压。'});
+    }
+    if(['resistor','varres','pot','ldr','ntc','ptc'].includes(p.type)&&Math.abs(m.p)>num(d.power,.25)*1.25)out.warnings.push({partId:p.id,level:'warn',text:'电阻实际功率超过额定功率，建议换更大功率型号。'});
+    if(DEFS[p.type]?.model==='protection'&&!runtime[p.id]?.tripped&&!runtime[p.id]?.blown){const ratio=Math.abs(m.i)/num(d.ratedA,1);if(ratio>1.25)out.warnings.push({partId:p.id,level:ratio>5?'bad':'warn',text:`过流 ${ratio.toFixed(1)} 倍，保护器件正在积累热量或即将动作。`})}
+  });
+  state.wires.forEach(w=>{const a=nodeIndex.get(termKey(w.a.p,w.a.t)),b=nodeIndex.get(termKey(w.b.p,w.b.t));if(a===undefined||b===undefined)return;const u=V[a]-V[b],i=u/WIRE_R,gauge=w.gauge||'1.0',amp=WIRE_AMP[gauge]||10;out.wire[w.id]={u,i,p:u*i,r:WIRE_R,gauge,amp};if(Math.abs(i)>amp)out.warnings.push({wireId:w.id,level:'bad',text:`${gauge} mm² 导线电流超过参考载流量 ${amp}A，导线会发热。`})});
+  nodeIndex.forEach((idx,k)=>out.nodeV[k]=V[idx]||0);return out;
+}
+function protectionDelay(p,ratio){if(p.type==='fuse')return clamp(8/(ratio*ratio),.08,8);if(p.type==='thermal')return clamp(12/(ratio*ratio),.2,12);return clamp(18/(ratio*ratio),.15,10)}
+function updateProtection(dt){let changed=false;state.parts.forEach(p=>{if(DEFS[p.type]?.model!=='protection')return;const rt=runtime[p.id]||(runtime[p.id]={});if(rt.tripped||rt.blown)return;const m=results.part[p.id];if(!m)return;const ratio=Math.abs(m.i)/num(p.props.ratedA,1);if(ratio>7&&p.type!=='thermal'){if(p.type==='fuse')rt.blown=true;else rt.tripped=true;rt.reason='瞬时大电流/短路动作';changed=true}else if(ratio>1.25){rt.heat=(rt.heat||0)+dt/protectionDelay(p,ratio);if(rt.heat>=1){if(p.type==='fuse')rt.blown=true;else rt.tripped=true;rt.reason='过载反时限动作';changed=true}}else rt.heat=Math.max(0,(rt.heat||0)-dt*.15)});return changed}
+function updateControlGroups(dt){
+  const energized={}, delays={};
+  state.parts.forEach(p=>{
+    const isCoil=DEFS[p.type]?.model==='coil'||DEFS[p.type]?.model==='relay'||DEFS[p.type]?.model==='timer';
+    if(!isCoil)return;
+    const m=results.branch[`${p.id}:coil`]||results.part[p.id]||{};
+    const rated=num(p.props.coilV||p.props.ratedV,12,.1,500);
+    const g=p.props.group||'1';
+    if(Math.abs(m.u||0)>=rated*.65){
+      energized[g]=true;
+      if(p.type==='timerrelay') delays[g]=num(p.props.delay,1,.1,60);
+    }
+  });
+  const next={};
+  new Set([...Object.keys(controlGroups),...Object.keys(energized)]).forEach(g=>{
+    const old=controlGroups[g]||{};
+    if(energized[g]){
+      const timer=(old.timer||0)+dt;
+      const delay=delays[g]||0;
+      next[g]={energized:true,timer,done:timer>=delay};
+    }else{
+      next[g]={energized:false,timer:0,done:false};
+    }
+  });
+  controlGroups=next;
+}
+function recalculate(){results=solveCircuit();updateControlGroups(0);results=solveCircuit();updateStatus()}
+function fmt(v,unit,d=2){if(v===undefined||v===null||Number.isNaN(v)||!Number.isFinite(v))return'—';const a=Math.abs(v);if(unit==='V'&&a<.1&&a>0)return(v*1000).toFixed(0)+' mV';if(unit==='A'&&a<.001&&a>0)return(v*1e6).toFixed(1)+' μA';if(unit==='A'&&a<1&&a>0)return(v*1000).toFixed(1)+' mA';if(unit==='W'&&a<.1&&a>0)return(v*1000).toFixed(1)+' mW';if(unit==='Ω'&&a>=1e6)return(v/1e6).toFixed(2)+' MΩ';if(unit==='Ω'&&a>=1000)return(v/1000).toFixed(2)+' kΩ';return v.toFixed(d)+' '+unit}
+function signed(v,u){return v===undefined||Number.isNaN(v)?'—':(v>=0?'+':'')+fmt(v,u)}
+function metric(label,value,cls='',key=''){return`<div class="metric ${cls}"><span>${label}</span><strong ${key?`data-metric="${key}"`:''}>${value}</strong></div>`}
+function fieldHtml(f){if(f.type==='select')return`<label class="field"><span>${f.label}</span><select data-prop="${f.key}">${f.options.map(o=>`<option value="${o.v}" ${String(o.v)===String(f.value)?'selected':''}>${o.t}</option>`).join('')}</select></label>`;return`<label class="field"><span>${f.label}</span><input data-prop="${f.key}" type="number" value="${f.value}" min="${f.min}" max="${f.max}" step="${f.step}"></label>`}
+function renderCanvas(){
+  $('wireLayer').innerHTML='';$('partLayer').innerHTML='';
+  state.wires.forEach(w=>{if(!getPart(w.a.p)||!getPart(w.b.p))return;const d=wirePath(w),sel=selection?.kind==='wire'&&selection.id===w.id,m=results.wire[w.id],flow=m&&Math.abs(m.i)>.03;const v=el('path',{d,class:'wire-visible'+(sel?' selected':'')+(flow?' flow':'')});if(flow)v.style.animationDuration=clamp(1.2/Math.abs(m.i),.25,1.1)+'s';$('wireLayer').appendChild(v);$('wireLayer').appendChild(el('path',{d,class:'wire-hit','data-wire':w.id}))});
+  state.parts.forEach(p=>{
+    const def=DEFS[p.type],ts=terminals(p),h=def.h||48,g=el('g',{class:'part'+(selection?.kind==='part'&&selection.id===p.id?' selected':''),transform:`translate(${p.x} ${p.y})`,'data-part':p.id});
+    g.appendChild(el('rect',{class:'part-body',x:-38,y:-h/2,width:76,height:h,rx:11}));
+    if(ts.length>2){g.appendChild(el('text',{class:'part-name',x:0,y:3,'text-anchor':'middle'},def.name.length>5?def.name.slice(0,5):def.name))}
+    else{g.appendChild(el('text',{class:'part-icon',x:-25,y:7,'text-anchor':'middle'},def.icon));g.appendChild(el('text',{class:'part-name',x:-7,y:-4},shortName(p)));g.appendChild(el('text',{class:'part-value',x:-7,y:9},valueText(p)))}
+    ts.forEach((t,i)=>{
+      const color=['battery','dc','ac','solar','generator','usb','smps','inverter'].includes(p.type)?'var(--gold)':['fuse','breaker','rcd','thermal','switch','push','pushnc','emergency','limit','selector','thermostat','pressure','float','foot','rotary','proximity','photoelectric','relay','contactor','auxcontact','timerrelay'].includes(p.type)?'var(--cyan)':'var(--green)';
+      g.appendChild(el('circle',{class:'terminal-dot',cx:t.x,cy:t.y,r:4.6,fill:color}));
+      if(t.label)g.appendChild(el('text',{class:'terminal-label',x:t.x+(t.x<0?8:-8),y:t.y+3,'text-anchor':t.x<0?'start':'end'},t.label));
+      if(pendingTerminal?.p===p.id&&pendingTerminal?.t===i)g.appendChild(el('circle',{cx:t.x,cy:t.y,r:9,fill:'none',stroke:'#fff0a5','stroke-width':2}));
+      g.appendChild(el('circle',{class:'terminal-hit',cx:t.x,cy:t.y,r:15,'data-terminal':`${p.id}:${i}`}));
+    });
+    if(['battery','dc','usb'].includes(p.type)){g.appendChild(el('text',{class:'terminal-label',x:-25,y:-h/2+10},'+'));g.appendChild(el('text',{class:'terminal-label',x:21,y:-h/2+10},'−'))}
+    if(['switch','push','pushnc','emergency'].includes(p.type)){const closed=isClosed(p);g.appendChild(el('line',{x1:-12,y1:h/2-7,x2:12,y2:closed?h/2-7:h/2-17,stroke:closed?'#5fe09a':'#ff8585','stroke-width':2.4,'stroke-linecap':'round','pointer-events':'none'}))}
+    if(runtime[p.id]?.tripped||runtime[p.id]?.blown)g.appendChild(el('text',{class:'terminal-label',x:0,y:-h/2-5,'text-anchor':'middle',fill:'#ff8585'},runtime[p.id].blown?'熔断':'跳闸'));
+    $('partLayer').appendChild(g);
+  });
+}
+function shortName(p){if(p.type==='battery'){const b=batteryModel(p);return b.mode==='parallel'?`并${b.n}节`:`串${b.n}节`}return DEFS[p.type].name.length>5?DEFS[p.type].name.slice(0,5):DEFS[p.type].name}
+function valueText(p){const d=p.props;if(p.type==='battery')return fmt(batteryModel(p).emf,'V',1);if(['dc','ac','solar','generator','usb','smps','inverter'].includes(p.type))return fmt(d.voltage,'V',0);if(['resistor','varres','pot','ldr','ntc','ptc'].includes(p.type))return fmt(d.ohm,'Ω',0);if(['lamp','motor','fan','pump','heater'].includes(p.type))return`${d.ratedV}V/${d.power}W`;if(p.type==='fuse'||p.type==='breaker'||p.type==='thermal')return`${d.ratedA}A`;if(DEFS[p.type]?.model==='relay'||DEFS[p.type]?.model==='timer')return isClosed(p)?'触点合':'触点分';if(DEFS[p.type]?.model==='switch'||DEFS[p.type]?.model==='protection')return isClosed(p)?'导通':'断开';return''}
+function renderCatalog(){
+  $('catalogCount').textContent=`共 ${Object.keys(DEFS).length} 种元件`;
+  const f=$('filters');f.innerHTML='';CATS.forEach(c=>{const b=document.createElement('button');b.className='filter'+(activeCat===c?' active':'');b.textContent=c;b.onclick=()=>{activeCat=c;renderCatalog()};f.appendChild(b)});
+  const q=searchText.toLowerCase(),items=$('items');items.innerHTML='';
+  const list=Object.entries(DEFS).filter(([id,d])=>(activeCat==='全部'||d.cat===activeCat)&&(!q||d.name.toLowerCase().includes(q)||id.toLowerCase().includes(q)));
+  if(!list.length){items.innerHTML='<div class="empty">没有匹配元件</div>';return}
+  list.forEach(([id,d])=>{const b=document.createElement('button');b.className='item';b.innerHTML=`<span class="item-icon">${d.icon}</span><span class="item-name">${d.name}</span>`;b.onclick=()=>addComponent(id);items.appendChild(b)});
+}
+function formulaHtml(p,m){
+  if(p.type==='battery'){const b=batteryModel(p);return`<div class="formula">${b.mode==='series'?`串联：U=${b.n}×${p.props.cellV}V=${fmt(b.emf,'V',2)}，内阻 ${fmt(b.r,'Ω',3)}，容量不变。`:`并联：U=${fmt(b.emf,'V',2)}，内阻 ${fmt(b.r,'Ω',3)}，容量 ${fmt(b.cap,'mAh',0)}。`}理论短路电流 ${fmt(b.emf/b.r,'A',2)}。</div>`}
+  if(DEFS[p.type]?.model==='relay'||DEFS[p.type]?.model==='timer'){const cg=controlGroups[p.props.group||'1']||{};return`<div class="formula">联动组 ${p.props.group||'1'}：线圈${cg.energized?'已得电':'未得电'}${p.type==='timerrelay'?`，延时 ${num(p.props.delay,1)}s`:''}；触点当前${isClosed(p)?'闭合':'断开'}。</div>`}
+  if(p.type==='fuse'||p.type==='breaker'||p.type==='thermal'||p.type==='rcd'||p.type==='overcurrent'){const rt=runtime[p.id]||{};return`<div class="formula">额定/整定电流 ${p.props.ratedA}A；保护采用简化反时限模型，大电流瞬时脱扣。热积累：${Math.round((rt.heat||0)*100)}%。${rt.reason?`动作原因：${rt.reason}`:''}</div>`}
+  if(p.type==='lamp'||p.type==='heater')return`<div class="formula">热态电阻 R=U²/P=${fmt(m.r,'Ω',2)}。</div>`;
+  return'';
+}
+function renderInspector(){
+  if(!selection){inspector.classList.add('hidden');inspector.innerHTML='';return}
+  inspector.classList.remove('hidden');
+  if(selection.kind==='wire'){const w=state.wires.find(x=>x.id===selection.id),m=results.wire[w?.id]||{};if(!w){closeInspector();return}
+    inspector.innerHTML=`<div class="sheet-head"><div><div class="sheet-title">导线</div><div class="sheet-sub">${w.gauge||'1.0'} mm² · 参考载流量 ${WIRE_AMP[w.gauge||'1.0']}A · 线阻 ${(WIRE_R*1000).toFixed(1)}mΩ</div></div><button class="close-x" data-action="close">×</button></div>
+    <div class="form-grid"><label class="field"><span>线径</span><select data-wire-prop="gauge">${Object.keys(WIRE_AMP).map(g=>`<option value="${g}" ${(w.gauge||'1.0')===g?'selected':''}>${g} mm²</option>`).join('')}</select></label></div>
+    <div class="metrics">${metric('压降',fmt(m.u,'V',3),'gold','u')}${metric('电流',signed(m.i,'A'),'blue','i')}${metric('线损',fmt(m.p,'W',3),'red','p')}</div>
+    ${results.warnings.filter(x=>x.wireId===w.id).map(x=>`<div class="warnbox bad">${x.text}</div>`).join('')}
+    <div class="sheet-actions"><button class="tool danger" data-action="delete-wire">删除导线</button></div>`;return}
+  const p=getPart(selection.id);if(!p){closeInspector();return}
+  const def=DEFS[p.type],m=results.part[p.id]||{},rt=runtime[p.id]||{};
+  const isProtect=def.model==='protection',isManual=def.control==='manual',isControlled=def.control==='controlled'||def.control==='coil-contact';
+  let action='';
+  if(isManual)action=`<div class="switch-state"><div><b>触点状态</b><small>${isClosed(p)?'当前导通':'当前断开'}</small></div><button class="toggle ${isClosed(p)?'':'off'}" data-action="toggle">${isClosed(p)?'断开':'闭合'}</button></div>`;
+  if(isProtect){const tripped=rt.tripped||rt.blown;action=`<div class="switch-state"><div><b>${rt.blown?'熔断器已熔断':rt.tripped?'保护已动作':'保护正常'}</b><small>${tripped?(rt.reason||'需要复位/更换'):'过流时将自动动作'}</small></div><button class="toggle danger" data-action="reset-protection">${rt.blown?'更换熔芯':'复位'}</button></div>`}
+  if(isControlled&&!isProtect)action=`<div class="switch-state"><div><b>联动触点</b><small>${p.props.contactNC==='nc'?'常闭 NC':'常开 NO'} · 跟随${p.props.group||'1'}组线圈</small></div><span class="toggle ${isClosed(p)?'':'off'}">${isClosed(p)?'闭合':'断开'}</span></div>`;
+  const metrics=[];
+  if(def.model==='relay'||def.model==='timer'){
+    metrics.push(metric('线圈电压',fmt(m.u,'V',2),'gold','u'),metric('线圈电流',signed(m.i,'A'),'blue','i'),metric('线圈功率',fmt(m.p,'W',3),'good','p'));
+    metrics.push(metric('触点压降',fmt(m.contact?.u,'V',3),'','cu'),metric('触点电流',signed(m.contact?.i,'A'),'blue','ci'),metric('触点功率',fmt(m.contact?.p,'W',3),'good','cp'));
+  }else{
+    const currentLabel=p.type==='battery'||def.model==='source'?'输出电流':'电流';
+    metrics.push(metric('端电压',fmt(m.u,'V',3),'gold','u'),metric(currentLabel,signed(m.i,'A'),'blue','i'),metric('功率',fmt(m.p,'W',3),'good','p'));
+    metrics.push(metric('左端电位',fmt(m.v0,'V',2),'','v0'),metric('右端电位',fmt(m.v1,'V',2),'','v1'),metric('电阻/内阻',fmt(m.r,'Ω',2),'','r'));
+  }
+  inspector.innerHTML=`<div class="sheet-head"><div><div class="sheet-title">${def.icon} ${def.name}</div><div class="sheet-sub">${p.id} · 端子 ${terminals(p).map((t,i)=>t.label||i+1).join(' / ')}</div></div><button class="close-x" data-action="close">×</button></div>
+  <div class="desc">${def.desc}</div>${action}<div class="form-grid">${(def.fields||[]).map(fieldHtml).join('')}</div>${formulaHtml(p,m)}
+  <div class="metrics">${metrics.join('')}</div>
+  ${results.warnings.filter(x=>x.partId===p.id).map(x=>`<div class="${x.level==='bad'?'warnbox bad':'warnbox'}">${x.text}</div>`).join('')}
+  <div class="sheet-actions"><button class="tool danger" data-action="delete-part">删除元件</button></div>`;
+}
+function setMetric(k,text){const n=inspector.querySelector(`[data-metric="${k}"]`);if(n)n.textContent=text}
+function updateInspectorMetrics(){
+  if(!selection||inspector.classList.contains('hidden'))return;
+  if(selection.kind==='wire'){const m=results.wire[selection.id]||{};setMetric('u',fmt(m.u,'V',3));setMetric('i',signed(m.i,'A'));setMetric('p',fmt(m.p,'W',3));return}
+  const p=getPart(selection.id);if(!p)return;const m=results.part[p.id]||{};
+  if(DEFS[p.type]?.model==='relay'||DEFS[p.type]?.model==='timer'){setMetric('u',fmt(m.u,'V',2));setMetric('i',signed(m.i,'A'));setMetric('p',fmt(m.p,'W',3));setMetric('cu',fmt(m.contact?.u,'V',3));setMetric('ci',signed(m.contact?.i,'A'));setMetric('cp',fmt(m.contact?.p,'W',3))}
+  else{setMetric('u',fmt(m.u,'V',3));setMetric('i',signed(m.i,'A'));setMetric('p',fmt(m.p,'W',3));setMetric('v0',fmt(m.v0,'V',2));setMetric('v1',fmt(m.v1,'V',2));setMetric('r',fmt(m.r,'Ω',2))}
+}
+function updateStatus(){if(results.error){$status.className='status bad';$status.textContent='求解失败：'+results.error;return}const bad=results.warnings.filter(w=>w.level==='bad').length,warn=results.warnings.filter(w=>w.level==='warn').length;if(bad){$status.className='status bad';$status.textContent=`检测到 ${bad} 个严重过流/短路/过热风险。`}else if(warn){$status.className='status warn';$status.textContent=`仿真运行中：${warn} 个过载或过流警告，点击元件查看。`}else{$status.className='status ok';$status.textContent=`实时仿真：${state.parts.length} 个元件、${state.wires.length} 条导线；点击物件查看数据。`}}
+function renderAll(){renderCanvas();renderInspector();updateStatus()}
+function pushHistory(){historyStack.push(JSON.stringify(state));if(historyStack.length>50)historyStack.shift()}
+function afterChange({history=false}={}){if(history)pushHistory();recalculate();renderAll();saveState()}
+function closeInspector(){selection=null;renderInspector();renderCanvas()}
+function addComponent(type){pushHistory();const n=state.parts.length,p={id:uid('p'),type,x:80+(n%3)*110,y:105+(n%5)*88,props:{}};DEFS[type].fields?.forEach(f=>p.props[f.key]=f.value);if(['pushnc','emergency'].includes(type))p.props.closed=true;if(DEFS[type].control==='manual'&&p.props.closed===undefined)p.props.closed=false;state.parts.push(p);selection={kind:'part',id:p.id};afterChange()}
+function deleteSelection(){if(!selection)return;pushHistory();if(selection.kind==='part'){state.wires=state.wires.filter(w=>w.a.p!==selection.id&&w.b.p!==selection.id);state.parts=state.parts.filter(p=>p.id!==selection.id);delete runtime[selection.id]}else state.wires=state.wires.filter(w=>w.id!==selection.id);selection=null;afterChange()}
+function connect(a,b){if(a.p===b.p&&a.t===b.t){pendingTerminal=null;renderCanvas();return}const exists=state.wires.some(w=>(same(w.a,a)&&same(w.b,b))||(same(w.a,b)&&same(w.b,a)));if(exists){pendingTerminal=null;renderCanvas();return}pushHistory();state.wires.push({id:uid('w'),a,b,gauge:'1.0'});pendingTerminal=null;afterChange()}
+function same(a,b){return a.p===b.p&&a.t===b.t}
+function svgPoint(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const ctm=svg.getScreenCTM();if(!ctm)return{x:0,y:0};const q=pt.matrixTransform(ctm.inverse());return{x:q.x,y:q.y}}
+const svg=$('canvas');let drag=null;
+svg.addEventListener('click',e=>{
+  const term=e.target.closest('[data-terminal]');if(term){const[id,i]=term.dataset.terminal.split(':'),t={p:id,t:+i};if(!pendingTerminal){pendingTerminal=t;selection=null;renderAll()}else connect(pendingTerminal,t);return}
+  const w=e.target.closest('[data-wire]');if(w){selection={kind:'wire',id:w.dataset.wire};pendingTerminal=null;renderAll();return}
+  const pg=e.target.closest('[data-part]');if(pg){selection={kind:'part',id:pg.dataset.part};pendingTerminal=null;renderAll()}else{selection=null;pendingTerminal=null;renderAll()}
+});
+svg.addEventListener('pointerdown',e=>{if(e.target.closest('[data-terminal]'))return;const pg=e.target.closest('[data-part]');if(!pg)return;const p=getPart(pg.dataset.part),q=svgPoint(e);drag={id:p.id,dx:q.x-p.x,dy:q.y-p.y,moved:false,before:JSON.stringify(state)}});
+window.addEventListener('pointermove',e=>{if(!drag)return;const p=getPart(drag.id);if(!p)return;const q=svgPoint(e),ts=terminals(p),h=DEFS[p.type]?.h||48;p.x=clamp(q.x-drag.dx,42,358);p.y=clamp(q.y-drag.dy,h/2+4,596-h/2);if(Math.abs(q.x-drag.dx-p.x)>0||Math.abs(q.y-drag.dy-p.y)>0)drag.moved=true;renderCanvas()});
+window.addEventListener('pointerup',()=>{if(drag?.moved){historyStack.push(drag.before);if(historyStack.length>50)historyStack.shift();saveState()}drag=null});
+inspector.addEventListener('click',e=>{const act=e.target.closest('[data-action]')?.dataset.action;if(!act)return;
+  if(act==='close')return closeInspector();
+  if(act==='delete-part'||act==='delete-wire')return deleteSelection();
+  if(act==='toggle'&&selection?.kind==='part'){pushHistory();const p=getPart(selection.id);p.props.closed=!isClosed(p);if(runtime[p.id]?.tripped){delete runtime[p.id]}afterChange()}
+  if(act==='reset-protection'&&selection?.kind==='part'){const p=getPart(selection.id);delete runtime[p.id];p.props.closed=true;afterChange()}
+});
+inspector.addEventListener('input',e=>{
+  const elx=e.target;
+  if(elx.dataset.wireProp&&selection?.kind==='wire'){const w=state.wires.find(x=>x.id===selection.id);if(w){if(!elx.dataset.started){pushHistory();elx.dataset.started='1'}w[elx.dataset.wireProp]=elx.value;recalculate();renderCanvas();updateInspectorMetrics()}return}
+  const key=elx.dataset.prop;if(!key||selection?.kind!=='part')return;const p=getPart(selection.id);if(!p)return;
+  if(!elx.dataset.started){pushHistory();elx.dataset.started='1'}
+  p.props[key]=elx.type==='number'?Number(elx.value):elx.value;
+  if(key==='count')p.props.count=clamp(Math.round(Number(p.props.count)||1),1,12);
+  recalculate();renderCanvas();updateInspectorMetrics();
+});
+inspector.addEventListener('change',()=>{saveState();renderInspector()});
+$('wireMode').onclick=()=>{wireMode=!wireMode;$('wireMode').classList.toggle('on',wireMode)};
+$('runBtn').onclick=()=>{recalculate();renderAll()};
+$('undoBtn').onclick=()=>{if(!historyStack.length)return;state=JSON.parse(historyStack.pop());selection=null;pendingTerminal=null;Object.keys(runtime).forEach(k=>delete runtime[k]);afterChange()};
+$('deleteBtn').onclick=deleteSelection;
+$('clearBtn').onclick=()=>{if(!state.parts.length)return;if(confirm('确定清空画布？可撤销。')){pushHistory();state={parts:[],wires:[],seq:state.seq};selection=null;afterChange()}};
+$('saveBtn').onclick=()=>saveState(true);
+$('loadBtn').onclick=()=>{const s=loadState(true);if(s){state=s;selection=null;afterChange()}};
+$('search').addEventListener('input',e=>{searchText=e.target.value;renderCatalog()});
+function saveState(manual){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({version:68,state}));if(manual){$status.className='status ok';$status.textContent='已保存到本浏览器。'}}catch(e){if(manual)$status.textContent='保存失败：浏览器存储不可用。'}}
+function validate(s){if(!s||!Array.isArray(s.parts)||!Array.isArray(s.wires))return null;s.parts=s.parts.filter(p=>p&&DEFS[p.type]&&Number.isFinite(p.x)&&Number.isFinite(p.y));s.parts.forEach(p=>{const saved=p.props||{};p.props=Object.fromEntries((DEFS[p.type].fields||[]).map(f=>[f.key,f.value]));Object.assign(p.props,saved);if(p.props.closed===undefined&&DEFS[p.type].control==='manual')p.props.closed=['pushnc','emergency'].includes(p.type)});const ids=new Set(s.parts.map(p=>p.id));s.wires=s.wires.filter(w=>w?.a&&w?.b&&ids.has(w.a.p)&&ids.has(w.b.p));s.seq=Math.max(s.seq||1,s.parts.length+s.wires.length+1);return s}
+function loadState(msg){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return null;const p=JSON.parse(raw);const s=p.state||p;return validate(s)}catch(e){if(msg)$status.textContent='存档损坏。';return null}}
+function example(){return{parts:[
+ {id:'p1',type:'battery',x:78,y:392,props:{mode:'series',count:4,cellV:1.5,cap:2000,rM:80}},
+ {id:'p2',type:'fuse',x:78,y:286,props:{ratedA:2}},
+ {id:'p3',type:'switch',x:78,y:180,props:{closed:true,ratedA:10}},
+ {id:'p4',type:'lamp',x:292,y:180,props:{ratedV:6,power:3}}],wires:[
+ {id:'w1',a:{p:'p1',t:0},b:{p:'p2',t:0},gauge:'1.0'},
+ {id:'w2',a:{p:'p2',t:1},b:{p:'p3',t:0},gauge:'1.0'},
+ {id:'w3',a:{p:'p3',t:1},b:{p:'p4',t:0},gauge:'1.0'},
+ {id:'w4',a:{p:'p4',t:1},b:{p:'p1',t:1},gauge:'1.0'}],seq:20}}
+setInterval(()=>{const changedProtect=updateProtection(.3),oldGroups=JSON.stringify(controlGroups);updateControlGroups(.3);const changedControl=oldGroups!==JSON.stringify(controlGroups);results=solveCircuit();if(changedProtect||changedControl){renderCanvas();renderInspector()}else updateInspectorMetrics();updateStatus()},300);
+renderCatalog();state=loadState()||example();recalculate();renderAll();
+window.__lab={get state(){return state},get results(){return results},recalculate,DEFS,get runtime(){return runtime}};
+})();
+</script>
+</body>
+</html>
